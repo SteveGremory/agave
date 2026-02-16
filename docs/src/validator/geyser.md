@@ -168,6 +168,21 @@ The `slot` points to the slot the transaction is executed at.
 For more details, please refer to the Rust documentation in
 [`agave-geyser-plugin-interface`].
 
+### Correlation Contract Baseline (Agave)
+
+Agave already emits the deterministic inputs required to derive a stable
+cross-stream correlation ID for transaction notifications:
+
+- `slot` from the `notify_transaction(..., slot)` callback argument
+- `index` from `ReplicaTransactionInfoV3.index` (transaction position in block)
+- `signature` from `ReplicaTransactionInfoV3.signature` (transaction identity)
+
+This baseline is sufficient for deterministic correlation derivation in
+downstream plugins and consumers today. Because these fields are already present
+in the current notifier flow and public interface versions, this task does not
+require a `geyser-plugin-interface` version bump or a breaking wire-struct
+change.
+
 # Timing Relationships of Various Plugin Callbacks.
 
 Account update via update_account: As mentioned previously when is_startup is
