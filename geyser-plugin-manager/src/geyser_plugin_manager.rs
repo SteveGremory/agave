@@ -553,12 +553,12 @@ pub(crate) fn load_plugin_from_config(
     geyser_plugin_config_file: &Path,
 ) -> Result<(LoadedGeyserPlugin, &str), GeyserPluginManagerError> {
     if geyser_plugin_config_file.ends_with(TESTPLUGIN_CONFIG) {
-        Ok(tests::dummy_plugin_and_library(
+        Ok(crate::test_utils::dummy_plugin_and_library(
             tests::TestPlugin,
             TESTPLUGIN_CONFIG,
         ))
     } else if geyser_plugin_config_file.ends_with(TESTPLUGIN2_CONFIG) {
-        Ok(tests::dummy_plugin_and_library(
+        Ok(crate::test_utils::dummy_plugin_and_library(
             tests::TestPlugin2,
             TESTPLUGIN2_CONFIG,
         ))
@@ -572,27 +572,13 @@ pub(crate) fn load_plugin_from_config(
 #[cfg(test)]
 mod tests {
     use {
-        crate::geyser_plugin_manager::{
-            GeyserPluginManager, LoadedGeyserPlugin, TESTPLUGIN2_CONFIG, TESTPLUGIN_CONFIG,
+        crate::{
+            geyser_plugin_manager::{GeyserPluginManager, TESTPLUGIN2_CONFIG, TESTPLUGIN_CONFIG},
+            test_utils::dummy_plugin_and_library,
         },
         agave_geyser_plugin_interface::geyser_plugin_interface::GeyserPlugin,
-        libloading::Library,
         std::sync::{Arc, RwLock},
     };
-
-    pub(super) fn dummy_plugin_and_library<P: GeyserPlugin>(
-        plugin: P,
-        config_path: &'static str,
-    ) -> (LoadedGeyserPlugin, &'static str) {
-        #[cfg(unix)]
-        let library = libloading::os::unix::Library::this();
-        #[cfg(windows)]
-        let library = libloading::os::windows::Library::this().unwrap();
-        (
-            LoadedGeyserPlugin::new(Library::from(library), Box::new(plugin), None),
-            config_path,
-        )
-    }
 
     const DUMMY_NAME: &str = "dummy";
     pub(super) const DUMMY_CONFIG: &str = "dummy_config";

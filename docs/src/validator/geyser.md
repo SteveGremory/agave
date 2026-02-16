@@ -179,9 +179,9 @@ cross-stream correlation ID for transaction notifications:
 
 This baseline is sufficient for deterministic correlation derivation in
 downstream plugins and consumers today. Because these fields are already present
-in the current notifier flow and public interface versions, this task does not
-require a `geyser-plugin-interface` version bump or a breaking wire-struct
-change.
+in the current notifier flow (via `ReplicaTransactionInfoVersions::V0_0_3` in
+`notify_transaction`) and public interface versions, this task does not require
+a `geyser-plugin-interface` version bump or a breaking wire-struct change.
 
 # Timing Relationships of Various Plugin Callbacks.
 

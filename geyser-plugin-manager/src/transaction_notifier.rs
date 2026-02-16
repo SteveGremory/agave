@@ -108,11 +108,10 @@ impl TransactionNotifierImpl {
 mod tests {
     use {
         super::*,
-        crate::geyser_plugin_manager::{GeyserPluginManager, LoadedGeyserPlugin},
+        crate::{geyser_plugin_manager::GeyserPluginManager, test_utils::dummy_plugin_and_library},
         agave_geyser_plugin_interface::geyser_plugin_interface::{
             GeyserPlugin, ReplicaTransactionInfoVersions, Result,
         },
-        libloading::Library,
         std::sync::{Arc, Mutex},
     };
 
@@ -120,7 +119,7 @@ mod tests {
     struct CapturedTxNotification {
         slot: Slot,
         index: usize,
-        signature: String,
+        signature: Signature,
     }
 
     #[derive(Debug)]
@@ -150,28 +149,13 @@ mod tests {
                         .push(CapturedTxNotification {
                             slot,
                             index: info.index,
-                            signature: info.signature.to_string(),
+                            signature: *info.signature,
                         });
                 }
                 _ => panic!("expected ReplicaTransactionInfoVersions::V0_0_3"),
             }
             Ok(())
         }
-    }
-
-    fn create_test_plugin(
-        captured: Arc<Mutex<Vec<CapturedTxNotification>>>,
-    ) -> LoadedGeyserPlugin {
-        #[cfg(unix)]
-        let library = libloading::os::unix::Library::this();
-        #[cfg(windows)]
-        let library = libloading::os::windows::Library::this().unwrap();
-
-        LoadedGeyserPlugin::new(
-            Library::from(library),
-            Box::new(CapturingTransactionPlugin { captured }),
-            None,
-        )
     }
 
     #[test]
@@ -200,7 +184,12 @@ mod tests {
     #[test]
     fn test_notify_transaction_forwards_slot_index_and_signature() {
         let captured = Arc::new(Mutex::new(Vec::new()));
-        let plugin = create_test_plugin(captured.clone());
+        let (plugin, _) = dummy_plugin_and_library(
+            CapturingTransactionPlugin {
+                captured: captured.clone(),
+            },
+            "transaction_notifier_test_config",
+        );
         let plugin_manager = Arc::new(LockFreeGeyserPluginManager::new(GeyserPluginManager {
             plugins: vec![plugin],
         }));
@@ -231,7 +220,7 @@ mod tests {
             CapturedTxNotification {
                 slot,
                 index,
-                signature: signature.to_string(),
+                signature,
             }
         );
     }
